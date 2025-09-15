@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>CRUD Demo By Manya 22BCB0185</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    input, button { margin: 5px; padding: 6px; }
+    ul { list-style-type: none; padding: 0; }
+    li { padding: 5px; border-bottom: 1px solid #ddd; }
+    .btn { margin-left: 10px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>CRUD Demo</h1>
+  <input id="name" placeholder="Enter item">
+  <button id="add">Add</button>
+  <ul id="list"></ul>
+
+  <script>
+    const api = '/items';
+
+    async function load() {
+      const res = await fetch(api);
+      const items = await res.json();
+      document.getElementById('list').innerHTML = items.map(i => `
+        <li>
+          ${i.id}: ${i.name}
+          <button class="btn" onclick="remove(${i.id})">❌</button>
+          <button class="btn" onclick="update(${i.id})">✏️</button>
+        </li>
+      `).join('');
+    }
+
+    document.getElementById('add').onclick = async () => {
+      const name = document.getElementById('name').value;
+      if (!name) return alert("Enter a name");
+      await fetch(api, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name }) });
+      document.getElementById('name').value = '';
+      load();
+    };
+
+    async function remove(id) {
+      await fetch(`${api}/${id}`, { method:'DELETE' });
+      load();
+    }
+
+    async function update(id) {
+      const newName = prompt("Enter new name:");
+      if (!newName) return;
+      await fetch(`${api}/${id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name: newName }) });
+      load();
+    }
+
+    load();
+  </script>
+</body>
+</html>
